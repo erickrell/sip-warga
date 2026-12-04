@@ -4,177 +4,339 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIP-WARGA | RT 50 / RW 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <header class="navbar">
-        <div class="brand">
-            <h1>SIP-WARGA</h1>
-            <span>Sistem Informasi & Pelayanan RT 50 / RW 10</span>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- NAVBAR -->
+    <header class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm">
+                    <i data-lucide="building-2" class="w-7 h-7 text-emerald-200"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">SIP-WARGA</h1>
+                    <p class="text-xs text-emerald-100">Sistem Informasi & Pelayanan RT 50 / RW 10 • Ketua RT: Bapak Jaya Kelana</p>
+                </div>
+            </div>
+
+            <nav class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn active px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-white text-emerald-800 shadow-sm">
+                    <i data-lucide="megaphone" class="w-4 h-4"></i> Beranda & Info
+                </button>
+                <button type="button" onclick="switchTab('layanan')" id="nav-layanan" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-emerald-100 hover:bg-white/10">
+                    <i data-lucide="file-plus-2" class="w-4 h-4"></i> Ajukan Surat
+                </button>
+                <button type="button" onclick="switchTab('lacak')" id="nav-lacak" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-emerald-100 hover:bg-white/10">
+                    <i data-lucide="search-check" class="w-4 h-4"></i> Lacak & Cetak
+                </button>
+                <button type="button" onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-amber-400 text-slate-900 hover:bg-amber-300 shadow-sm">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> Mode Pengurus RT
+                </button>
+            </nav>
         </div>
-        <nav>
-            <button type="button" class="nav-btn active" onclick="showTab('beranda', this)">Pengumuman & Agenda</button>
-            <button type="button" class="nav-btn" onclick="showTab('layanan', this)">Ajukan Surat</button>
-            <button type="button" class="nav-btn" onclick="showTab('lacak', this)">Lacak & Cetak Surat</button>
-            <button type="button" class="nav-btn admin-toggle" onclick="showTab('admin', this)">Panel Pengurus RT</button>
-        </nav>
     </header>
 
-    <main class="container">
-        <!-- TAB 1: BERANDA -->
-        <section id="tab-beranda" class="tab-content active">
-            <div class="grid-2">
+    <!-- KARTU STATISTIK RINGKASAN -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-emerald-100 text-emerald-700 rounded-lg">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
                 <div>
-                    <h2>Papan Pengumuman Resmi</h2>
-                    <div class="filter-bar">
-                        <input type="text" id="searchInput" placeholder="Cari pengumuman..." oninput="renderPengumuman()">
-                        <select id="kategoriFilter" onchange="renderPengumuman()">
-                            <option value="Semua">Semua Kategori</option>
-                            <option value="Kerja Bakti">Kerja Bakti</option>
-                            <option value="Bantuan Sosial">Bantuan Sosial</option>
-                            <option value="Keamanan/Ronda">Keamanan/Ronda</option>
-                            <option value="Posyandu">Posyandu</option>
-                        </select>
-                    </div>
-                    <div id="listPengumuman" class="card-list"></div>
+                    <p class="text-xs text-slate-500 font-medium">Wilayah Administrasi</p>
+                    <p class="text-lg font-bold text-slate-800">RT 50 / RW 10</p>
                 </div>
-
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-blue-100 text-blue-700 rounded-lg">
+                    <i data-lucide="bell-ring" class="w-6 h-6"></i>
+                </div>
                 <div>
-                    <h2>Agenda Kegiatan Warga</h2>
-                    <div id="listAgenda" class="card-list"></div>
+                    <p class="text-xs text-slate-500 font-medium">Pengumuman Aktif</p>
+                    <p class="text-lg font-bold text-slate-800" id="stat-pengumuman">0 Informasi</p>
                 </div>
             </div>
-        </section>
-
-        <!-- TAB 2: PENGAJUAN SURAT -->
-        <section id="tab-layanan" class="tab-content">
-            <div class="form-card">
-                <h2>Pengajuan Surat Pengantar Online</h2>
-                <p>Data NIK Anda akan disamarkan (masking) demi perlindungan data pribadi.</p>
-                <form id="formSurat" onsubmit="submitSurat(event)">
-                    <label>Nama Lengkap (Sesuai KTP)</label>
-                    <input type="text" id="namaPemohon" required placeholder="Contoh: Budi Santoso">
-
-                    <label>NIK (16 Digit)</label>
-                    <input type="text" id="nikPemohon" maxlength="16" pattern="\d{16}" required placeholder="1671xxxxxxxxxxxx">
-
-                    <label>Nomor WhatsApp Aktif</label>
-                    <input type="text" id="waPemohon" required placeholder="0812xxxxxxxx">
-
-                    <label>Jenis Surat Pengantar</label>
-                    <select id="jenisSurat" required>
-                        <option value="Surat Pengantar KTP / KK">Surat Pengantar Pembuatan/Perubahan KTP & KK</option>
-                        <option value="Surat Keterangan Domisili">Surat Keterangan Domisili Warga</option>
-                        <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
-                        <option value="Surat Pengantar Nikah / SKCK">Surat Pengantar Pengurusan SKCK / Nikah</option>
-                    </select>
-
-                    <label>Keperluan Detail</label>
-                    <textarea id="keperluanSurat" rows="3" required placeholder="Jelaskan tujuan pengajuan surat..."></textarea>
-
-                    <button type="submit" class="btn-primary">Kirim Permohonan Surat</button>
-                </form>
-                <div id="hasilPengajuan" class="alert-box hidden"></div>
-            </div>
-        </section>
-
-        <!-- TAB 3: LACAK STATUS & CETAK SURAT -->
-        <section id="tab-lacak" class="tab-content">
-            <div class="form-card">
-                <h2>Lacak Status & Pratinjau Draf Surat</h2>
-                <p><small>Contoh resi bawaan untuk uji coba: <strong>REG-2026-1001</strong></small></p>
-                <div class="filter-bar">
-                    <input type="text" id="inputResi" placeholder="Masukkan Kode Resi (Contoh: REG-2026-1001)">
-                    <button type="button" class="btn-primary" onclick="lacakSurat()">Cari Resi</button>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-amber-100 text-amber-700 rounded-lg">
+                    <i data-lucide="calendar-days" class="w-6 h-6"></i>
                 </div>
-                <div id="hasilLacak" class="hidden"></div>
-            </div>
-        </section>
-
-        <!-- TAB 4: PANEL PENGURUS RT -->
-        <section id="tab-admin" class="tab-content">
-            <div id="adminLoginBox" class="form-card">
-                <h2>Login Pengurus RT 50 / RW 10</h2>
-                <form onsubmit="loginAdmin(event)">
-                    <label>PIN Pengurus RT (Default: 1234)</label>
-                    <input type="password" id="adminPin" placeholder="Masukkan PIN: 1234" required>
-                    <button type="submit" class="btn-primary">Masuk Dashboard Pengurus</button>
-                </form>
-            </div>
-
-            <div id="adminDashboard" class="hidden">
-                <div class="admin-header">
-                    <h2>Dashboard Pengurus RT 50 (Bapak Jaya Kelana)</h2>
-                    <button type="button" class="btn-danger" onclick="logoutAdmin()">Keluar</button>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Agenda Terdekat</p>
+                    <p class="text-lg font-bold text-slate-800" id="stat-agenda">0 Kegiatan</p>
                 </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-purple-100 text-purple-700 rounded-lg">
+                    <i data-lucide="file-check-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Layanan Surat Digital</p>
+                    <p class="text-lg font-bold text-slate-800" id="stat-surat">0 Permohonan</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                <div class="grid-2">
-                    <div class="form-card">
-                        <h3>Terbitkan Pengumuman Baru</h3>
-                        <form onsubmit="tambahPengumuman(event)">
-                            <label>Judul Pengumuman</label>
-                            <input type="text" id="judulBaru" required>
-                            <label>Kategori</label>
-                            <select id="kategoriBaru">
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: BERANDA & PENGUMUMAN -->
+        <div id="tab-beranda" class="tab-pane active">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Kolom Pengumuman (2/3) -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="megaphone" class="w-5 h-5 text-emerald-600"></i>
+                                Papan Pengumuman Warga RT 50 / RW 10
+                            </h2>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                            <div class="sm:col-span-2 relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                                <input type="text" id="search-pengumuman" oninput="renderPengumuman()" placeholder="Cari kata kunci pengumuman..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            </div>
+                            <select id="filter-kategori" onchange="renderPengumuman()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                                <option value="Semua">Semua Kategori</option>
                                 <option value="Kerja Bakti">Kerja Bakti</option>
                                 <option value="Bantuan Sosial">Bantuan Sosial</option>
                                 <option value="Keamanan/Ronda">Keamanan/Ronda</option>
                                 <option value="Posyandu">Posyandu</option>
                             </select>
-                            <label>Isi Informasi</label>
-                            <textarea id="isiBaru" rows="3" required></textarea>
-                            <label>
-                                <input type="checkbox" id="pentingBaru" style="width:auto"> Tandai sebagai Pengumuman Penting
+                        </div>
+                        <div id="list-pengumuman" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Kolom Agenda (1/3) -->
+                <div class="space-y-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
+                            <i data-lucide="calendar-clock" class="w-5 h-5 text-teal-600"></i>
+                            Agenda Kegiatan Warga
+                        </h2>
+                        <div id="list-agenda" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: PENGAJUAN SURAT -->
+        <div id="tab-layanan" class="tab-pane hidden">
+            <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="p-2.5 bg-emerald-100 text-emerald-700 rounded-xl">
+                        <i data-lucide="file-signature" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Pengajuan Surat Pengantar RT 50 / RW 10</h2>
+                        <p class="text-xs text-slate-500">Perlindungan Data Pribadi: 16 digit NIK otomatis disamarkan (masking).</p>
+                    </div>
+                </div>
+
+                <form id="form-surat" onsubmit="handleSuratSubmit(event)" class="mt-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap (Sesuai KTP)</label>
+                        <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap pemohon" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">NIK (16 Digit Angka)</label>
+                            <input type="text" id="input-nik" maxlength="16" pattern="\d{16}" required placeholder="1671xxxxxxxxxxxx" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Nomor WhatsApp Aktif</label>
+                            <input type="text" id="input-wa" required placeholder="0812xxxxxxxx" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Jenis Surat Pengantar</label>
+                        <select id="input-jenis" required class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="Surat Pengantar KTP / KK">Surat Pengantar Pembuatan / Perubahan KTP & KK</option>
+                            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili Warga RT 50 / RW 10</option>
+                            <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                            <option value="Surat Pengantar SKCK / Nikah">Surat Pengantar Pengurusan SKCK / Nikah</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Keperluan Detail</label>
+                        <textarea id="input-keperluan" rows="3" required placeholder="Jelaskan keperluan pembuatan surat..." class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                        <i data-lucide="send" class="w-4 h-4"></i> Kirim Permohonan Surat
+                    </button>
+                </form>
+
+                <div id="box-hasil-resi" class="hidden mt-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: LACAK & CETAK SURAT -->
+        <div id="tab-lacak" class="tab-pane hidden">
+            <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2 mb-1">
+                    <i data-lucide="file-search" class="w-6 h-6 text-emerald-600"></i>
+                    Lacak Status & Pratinjau Surat Resmi
+                </h2>
+                <p class="text-xs text-slate-500 mb-5">Gunakan kode resi contoh <span class="font-mono font-bold text-emerald-700">REG-2026-5010</span> untuk simulasi cepat.</p>
+
+                <div class="flex gap-2">
+                    <input type="text" id="input-cari-resi" placeholder="Masukkan Kode Resi (Contoh: REG-2026-5010)" class="flex-1 px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none uppercase">
+                    <button type="button" onclick="handleLacakSurat()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4"></i> Lacak
+                    </button>
+                </div>
+
+                <div id="hasil-lacak-container" class="mt-6 hidden"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: PANEL PENGURUS RT -->
+        <div id="tab-admin" class="tab-pane hidden">
+            <!-- Login PIN -->
+            <div id="admin-login-box" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-center mb-6">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-800">Panel Pengurus RT 50 / RW 10</h2>
+                    <p class="text-xs text-slate-500 mt-1">Ketua RT: Bapak Jaya Kelana • Masukkan PIN Otorisasi</p>
+                </div>
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">PIN Pengurus (Default: 1234)</label>
+                        <input type="password" id="admin-pin-input" required placeholder="••••" class="w-full px-4 py-2.5 text-center tracking-widest text-lg border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">
+                        Masuk ke Dashboard Pengurus
+                    </button>
+                </form>
+            </div>
+
+            <!-- Dashboard Pengurus -->
+            <div id="admin-dashboard-box" class="hidden space-y-6">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Dashboard Pengurus RT 50 / RW 10</h2>
+                        <p class="text-xs text-slate-500">Selamat datang, <strong class="text-emerald-700">Bapak Jaya Kelana</strong> (Ketua RT 50)</p>
+                    </div>
+                    <button type="button" onclick="handleAdminLogout()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Mode Pengurus
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Tambah Pengumuman -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i>
+                            Terbitkan Pengumuman Baru
+                        </h3>
+                        <form onsubmit="handleTambahPengumuman(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Pengumuman</label>
+                                <input type="text" id="admin-judul-info" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                                <select id="admin-kategori-info" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none bg-white">
+                                    <option value="Kerja Bakti">Kerja Bakti</option>
+                                    <option value="Bantuan Sosial">Bantuan Sosial</option>
+                                    <option value="Keamanan/Ronda">Keamanan/Ronda</option>
+                                    <option value="Posyandu">Posyandu</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Informasi</label>
+                                <textarea id="admin-isi-info" rows="3" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                            </div>
+                            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer pt-1">
+                                <input type="checkbox" id="admin-penting-info" class="rounded text-emerald-600">
+                                Tandai sebagai pengumuman <span class="font-semibold text-rose-600">PENTING</span>
                             </label>
-                            <button type="submit" class="btn-primary">Publikasikan</button>
+                            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+                                Publikasikan ke Warga
+                            </button>
                         </form>
                     </div>
 
-                    <div class="form-card">
-                        <h3>Verifikasi Permohonan Surat Warga</h3>
-                        <div id="adminListSurat" class="card-list"></div>
+                    <!-- Daftar Permohonan Surat Masuk -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i data-lucide="inbox" class="w-5 h-5 text-blue-600"></i>
+                            Verifikasi Permohonan Surat Warga
+                        </h3>
+                        <div id="admin-list-surat" class="space-y-3 max-h-[450px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
     </main>
 
     <!-- MODAL PRATINJAU SURAT RESMI -->
-    <div id="modalSurat" class="modal hidden">
-        <div class="modal-content surat-resmi" id="areaCetak">
-            <div class="kop-surat">
-                <h3>RUKUN TETANGGA 50 / RUKUN WARGA 10</h3>
-                <p>KELURAHAN 7 ULU, KECAMATAN SEBERANG ULU I, KOTA PALEMBANG</p>
-                <hr>
+    <div id="modal-surat" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div id="area-cetak-surat" class="bg-white max-w-2xl w-full rounded-2xl shadow-2xl p-6 sm:p-8 border border-slate-200">
+            <div class="text-center border-b-2 border-slate-800 pb-4 mb-5">
+                <h3 class="text-lg font-bold tracking-wide uppercase">RUKUN TETANGGA 50 / RUKUN WARGA 10</h3>
+                <p class="text-xs text-slate-600">KELURAHAN 8 ULU, KECAMATAN SEBERANG ULU I, KOTA PALEMBANG</p>
             </div>
-            <h4 class="judul-surat" id="cetakJudulSurat">SURAT PENGANTAR</h4>
-            <p class="nomor-surat">Nomor: <span id="cetakNomorResi"></span></p>
-            <p>Yang bertanda tangan di bawah ini Ketua RT 50 / RW 10 menerangkan bahwa:</p>
-            <table class="tabel-identitas">
-                <tr><td>Nama Lengkap</td><td>: <strong id="cetakNama"></strong></td></tr>
-                <tr><td>NIK (Terverifikasi)</td><td>: <span id="cetakNik"></span></td></tr>
-                <tr><td>Keperluan</td><td>: <span id="cetakKeperluan"></span></td></tr>
-                <tr><td>Status Validasi</td><td>: <strong id="cetakStatus"></strong></td></tr>
+
+            <div class="text-center mb-6">
+                <h4 id="cetak-judul" class="text-base font-bold underline uppercase">SURAT PENGANTAR</h4>
+                <p class="text-xs text-slate-600 mt-1">Nomor Registrasi: <span id="cetak-resi" class="font-mono font-semibold"></span></p>
+            </div>
+
+            <p class="text-sm leading-relaxed mb-4">
+                Yang bertanda tangan di bawah ini Ketua RT 50 / RW 10 menerangkan dengan sebenarnya bahwa warga berikut:
+            </p>
+
+            <table class="w-full text-sm mb-5">
+                <tr><td class="py-1.5 w-44 text-slate-600">Nama Lengkap</td><td class="py-1.5 font-semibold">: <span id="cetak-nama"></span></td></tr>
+                <tr><td class="py-1.5 text-slate-600">NIK (Terverifikasi)</td><td class="py-1.5 font-mono">: <span id="cetak-nik"></span></td></tr>
+                <tr><td class="py-1.5 text-slate-600">Keperluan</td><td class="py-1.5">: <span id="cetak-keperluan"></span></td></tr>
+                <tr><td class="py-1.5 text-slate-600">Status Pengesahan</td><td class="py-1.5 font-semibold text-emerald-700">: <span id="cetak-status"></span></td></tr>
             </table>
-            <p>Demikian surat pengantar ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
-            <div class="ttd-area">
-                <div>
-                    <p>Kode Verifikasi Digital:</p>
-                    <div class="qr-box" id="cetakQrCode">VERIFIED-RT50</div>
+
+            <p class="text-sm leading-relaxed mb-8">
+                Demikian surat pengantar resmi ini diterbitkan secara digital untuk dapat dipergunakan sebagaimana mestinya.
+            </p>
+
+            <div class="flex justify-between items-end text-sm">
+                <div class="border-2 border-dashed border-slate-400 p-3 rounded-lg text-center">
+                    <p class="text-[10px] text-slate-500 uppercase">Tanda Tangan Elektronik</p>
+                    <p id="cetak-qr" class="font-mono font-bold text-xs text-slate-800 mt-1">VERIFIED-RT50</p>
                 </div>
-                <div class="ttd-ketua">
-                    <p>Palembang, <span id="cetakTanggal"></span></p>
-                    <p>Ketua RT 50 / RW 10</p>
-                    <br><br>
-                    <strong>Bapak Jaya Kelana</strong>
+                <div class="text-center">
+                    <p>Palembang, <span id="cetak-tanggal"></span></p>
+                    <p class="font-medium">Ketua RT 50 / RW 10</p>
+                    <div class="h-14"></div>
+                    <p class="font-bold underline">Bapak Jaya Kelana</p>
                 </div>
             </div>
-            <div class="modal-actions no-print">
-                <button type="button" class="btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
-                <button type="button" class="btn-danger" onclick="tutupModal()">Tutup</button>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex justify-end gap-2 no-print">
+                <button type="button" onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+                </button>
+                <button type="button" onclick="tutupModalSurat()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl text-sm font-semibold">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
+
+    <!-- TOAST NOTIFIKASI -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
 
     <script src="app.js"></script>
 </body>
